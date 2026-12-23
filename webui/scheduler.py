@@ -18,12 +18,12 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from imaotai.paths import app_root
+from imaotai.paths import data_root
 from imaotai.utils import now_cn
 
 LOGGER = logging.getLogger("webui.scheduler")
 
-STATE_FILE = app_root() / ".cache" / "scheduler_state.json"
+STATE_FILE = data_root() / ".cache" / "scheduler_state.json"
 
 # 触发分钟之后允许补跑的窗口（分钟）。调度线程 20 秒一跳，正常不会错过；
 # 覆盖休眠唤醒、页面中途启动等场景。

@@ -327,6 +327,7 @@ python -m imaotai --mode special --special weekend  # 周末欢乐购
 | `IMAOTAI_ENABLE_TRAVEL` | `true` | 是否跑旅行 |
 | `IMAOTAI_PROXY` | 空 | HTTP/SOCKS 代理，如 `http://127.0.0.1:7897` |
 | `IMAOTAI_AMAP_KEY` | 空 | 高德 Web 服务 Key（地址解析更准） |
+| `IMAOTAI_DATA_DIR` | 项目根 | 配置/缓存数据目录（容器部署指向挂载卷 `/app/data`） |
 | `WEBUI_TRUST_REMOTE` | 空 | 设为 `1` 放开控制台来源 IP 限制（容器/内网部署用），默认仅限本机 |
 
 也兼容青龙的 `KEN_IMAOTAI_ENV` 格式：

@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 
 def is_frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
+
+
+def data_root() -> Path:
+    """配置与缓存的数据目录：默认项目根，容器部署设 IMAOTAI_DATA_DIR 指向挂载卷。
+
+    注意：config.json / .env 的写入走 os.replace 原子替换，不能依赖软链重定向
+    （replace 会把软链替换成实体文件），数据目录必须用本开关显式指定。
+    """
+    env_dir = os.getenv("IMAOTAI_DATA_DIR", "").strip()
+    return Path(env_dir) if env_dir else app_root()
 
 
 def app_root() -> Path:

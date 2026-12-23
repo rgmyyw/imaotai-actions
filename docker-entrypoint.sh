@@ -1,24 +1,31 @@
 #!/bin/sh
-# 容器入口：把 config.json / .env / .cache 软链到数据卷，升级镜像不丢配置
+# 容器入口：配置/缓存统一落 IMAOTAI_DATA_DIR 数据卷（代码经环境变量直读，不再依赖软链）。
+# 旧版入口用软链重定向，但 store 的 os.replace 原子替换会把软链换成实体文件，
+# 这里负责把容器层遗留的 config.json / .env 迁入数据卷并清理旧软链。
 set -e
 
 DATA_DIR="${IMAOTAI_DATA_DIR:-/app/data}"
-mkdir -p "$DATA_DIR/cache"
+mkdir -p "$DATA_DIR"
 
 for f in config.json .env; do
     src="$DATA_DIR/$f"
     dst="/app/$f"
-    # 兼容旧目录部署：宿主机已有的配置先迁入数据卷
-    if [ -f "$dst" ] && [ ! -L "$dst" ] && [ ! -e "$src" ]; then
+    if [ -f "$dst" ] && [ ! -e "$src" ]; then
         mv "$dst" "$src"
     fi
-    [ -e "$dst" ] || ln -s "$src" "$dst"
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        rm -rf "$dst"
+    fi
 done
 
-if [ -d "/app/.cache" ] && [ ! -L "/app/.cache" ]; then
-    mv "/app/.cache"/* "$DATA_DIR/cache"/ 2>/dev/null || true
-    rm -rf "/app/.cache"
+# 旧软链布局的数据卷里是 cache/，统一迁移为 .cache/
+if [ -d "$DATA_DIR/cache" ]; then
+    mkdir -p "$DATA_DIR/.cache"
+    mv "$DATA_DIR/cache"/* "$DATA_DIR/.cache"/ 2>/dev/null || true
+    rmdir "$DATA_DIR/cache" 2>/dev/null || true
 fi
-[ -e "/app/.cache" ] || ln -s "$DATA_DIR/cache" "/app/.cache"
+if [ -L "/app/.cache" ]; then
+    rm -f "/app/.cache"
+fi
 
 exec "$@"

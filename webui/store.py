@@ -15,9 +15,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from imaotai.paths import app_root
+from imaotai.paths import data_root
 
-ROOT = app_root()
+ROOT = data_root()
 CONFIG_FILE = ROOT / "config.json"
 ENV_FILE = ROOT / ".env"
 

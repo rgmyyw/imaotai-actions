@@ -9,10 +9,10 @@ import os
 import requests
 
 from .constants import DEFAULT_MT_VERSION, ITUNES_LOOKUP_URL
-from .paths import app_root
+from .paths import data_root
 
 LOGGER = logging.getLogger("imaotai.version")
-CACHE_FILE = app_root() / ".cache" / "mt_version.json"
+CACHE_FILE = data_root() / ".cache" / "mt_version.json"
 
 
 def _read_cache() -> str:

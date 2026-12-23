@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    TZ=Asia/Shanghai
+    TZ=Asia/Shanghai \
+    IMAOTAI_DATA_DIR=/app/data
 
 WORKDIR /app
 
@@ -14,7 +15,7 @@ COPY webui/ ./webui/
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# 配置与缓存运行时经软链落到数据卷，镜像内不包含任何密钥
+# 配置与缓存经 IMAOTAI_DATA_DIR 直落数据卷，镜像内不包含任何密钥
 VOLUME ["/app/data"]
 EXPOSE 8765
 
