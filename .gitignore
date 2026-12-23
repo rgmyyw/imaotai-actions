@@ -5,6 +5,7 @@ __pycache__/
 config.json
 config.json.tmp
 .cache/
+data/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/

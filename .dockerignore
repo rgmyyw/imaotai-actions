@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.cache
+data
+config.json
+.env
+__pycache__
+*.pyc
+tests/
+docs/
+packaging/
+*.md
+*.bat

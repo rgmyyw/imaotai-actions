@@ -1,0 +1,16 @@
+services:
+  imaotai:
+    build: .
+    image: imaotai-actions:latest
+    container_name: imaotai
+    restart: always
+    ports:
+      - "8765:8765"
+    environment:
+      TZ: Asia/Shanghai
+      # 容器部署必须开启：控制台默认仅限 127.0.0.1，放开后供内网浏览器访问
+      WEBUI_TRUST_REMOTE: "1"
+    volumes:
+      - ./data:/app/data
+    mem_limit: 512m
+    pids_limit: 256

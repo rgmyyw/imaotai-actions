@@ -12,13 +12,14 @@ APK 核对记录见 [docs/apk-analysis.md](docs/apk-analysis.md)：本地包 `co
 
 ---
 
-## 三种用法，按需选择
+## 多种用法，按需选择
 
 | 方式 | 适合谁 | 需要什么 |
 | --- | --- | --- |
 | **[懒人包](#下载)** | 不想装 Python、双击就用 | Windows / Linux / macOS |
 | **[源码 + Web 控制台](#方式二源码--web-控制台)** | 想自己改代码、用本机定时任务 | Python 3.12 |
 | **[GitHub Actions](#方式三github-actions)** | 想云端托管、多设备管理 | GitHub 仓库 + 自托管 runner |
+| **[Docker Compose](#方式四docker-compose)** | 想跑在 NAS / 服务器 Docker 里 | Docker + Compose |
 
 ---
 
@@ -160,9 +161,23 @@ git config --system https.proxy http://127.0.0.1:7897
 
 ---
 
+### 方式四：Docker Compose
+
+```bash
+git clone https://github.com/tianya066/imaotai-actions.git
+cd imaotai-actions
+docker compose up -d --build
+```
+
+浏览器访问 `http://宿主机IP:8765` 进入控制台。配置持久化在 `./data`（`config.json`、`.env`、版本缓存），升级镜像不丢数据。
+
+> 控制台默认仅限本机访问，Compose 里已设 `WEBUI_TRUST_REMOTE=1` 放开来源 IP 限制（写接口的 `X-IMAOTAI-UI` 头校验仍保留）。请只在可信内网使用，不要把 8765 端口暴露到公网。
+
+---
+
 ## Web 控制台
 
-启动：`python -m webui`（或双击 `start_webui.bat`），地址 `http://127.0.0.1:8765`。
+启动：`python -m webui`（或双击 `start_webui.bat`），地址 `http://127.0.0.1:8765`。默认仅允许本机访问；容器或内网部署时设置 `WEBUI_TRUST_REMOTE=1` 放开来源限制。
 
 | 模块 | 说明 |
 | --- | --- |
@@ -312,6 +327,7 @@ python -m imaotai --mode special --special weekend  # 周末欢乐购
 | `IMAOTAI_ENABLE_TRAVEL` | `true` | 是否跑旅行 |
 | `IMAOTAI_PROXY` | 空 | HTTP/SOCKS 代理，如 `http://127.0.0.1:7897` |
 | `IMAOTAI_AMAP_KEY` | 空 | 高德 Web 服务 Key（地址解析更准） |
+| `WEBUI_TRUST_REMOTE` | 空 | 设为 `1` 放开控制台来源 IP 限制（容器/内网部署用），默认仅限本机 |
 
 也兼容青龙的 `KEN_IMAOTAI_ENV` 格式：
 
@@ -394,6 +410,9 @@ imaotai-actions/
 ├── docs/                    # APK 分析、截图
 ├── .github/workflows/       # Actions：自动预约、三平台打包
 ├── start_webui.bat          # Windows 一键启动控制台
+├── Dockerfile               # Docker 镜像构建
+├── docker-compose.yml       # Docker Compose 一键部署
+├── docker-entrypoint.sh     # 容器入口：配置软链到数据卷
 ├── config.example.json
 └── requirements.txt
 ```

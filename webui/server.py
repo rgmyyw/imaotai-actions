@@ -51,6 +51,8 @@ from webui.store import (
 STATIC_DIR = resource_path("webui", "static")
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _LOCAL_CLIENTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+# 容器/内网部署开关：WEBUI_TRUST_REMOTE=1 时放开来源 IP 限制，仅供可信内网使用
+_TRUST_REMOTE = os.getenv("WEBUI_TRUST_REMOTE", "").strip().lower() in {"1", "true", "yes", "on"}
 _UI_VERSION = "2.1.0"
 
 
@@ -83,6 +85,12 @@ def _host_ok(request: Request) -> bool:
 
 
 def _local_only(request: Request) -> None:
+    if _TRUST_REMOTE:
+        # 容器/内网部署：请求经 Docker 网关或反向代理转发，client 不是 127.0.0.1，
+        # 降级为仅要求 Host 头存在（写接口的 X-IMAOTAI-UI 头校验仍保留，可防跨站伪造）
+        if not (request.headers.get("host") or "").strip():
+            raise HTTPException(status_code=403, detail="Host 校验失败")
+        return
     client = request.client.host if request.client else ""
     if client not in _LOCAL_CLIENTS:
         raise HTTPException(status_code=403, detail="仅允许本机访问")
