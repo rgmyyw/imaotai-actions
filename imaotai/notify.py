@@ -1,11 +1,14 @@
-"""消息推送：Server酱 / PushPlus / Telegram / Bark / 通用 Webhook。"""
+"""消息推送：Server酱 / PushPlus / Telegram / Bark / 通用 Webhook / 邮件(SMTP)。"""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
+import smtplib
 from dataclasses import dataclass
+from email.header import Header
+from email.mime.text import MIMEText
 
 import requests
 
@@ -53,6 +56,25 @@ class Notifier:
         webhook = os.getenv("WEBHOOK_URL", "").strip()
         if webhook:
             channels.append(NotifyChannel("Webhook", "webhook", {"url": webhook}))
+
+        smtp_host = os.getenv("SMTP_HOST", "").strip()
+        smtp_user = os.getenv("SMTP_USER", "").strip()
+        smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+        if smtp_host and smtp_user and smtp_password:
+            channels.append(
+                NotifyChannel(
+                    "邮件",
+                    "email",
+                    {
+                        "host": smtp_host,
+                        "port": os.getenv("SMTP_PORT", "465").strip() or "465",
+                        "ssl": os.getenv("SMTP_SSL", "1").strip().lower() not in {"0", "false", "no", "off"},
+                        "user": smtp_user,
+                        "password": smtp_password,
+                        "to": os.getenv("SMTP_TO", "").strip() or smtp_user,
+                    },
+                )
+            )
         return cls(channels)
 
     def send(self, title: str, content: str) -> None:
@@ -63,7 +85,7 @@ class Notifier:
             try:
                 self._send_one(channel, title, content)
                 LOGGER.info("推送成功: %s", channel.name)
-            except (requests.RequestException, ValueError, KeyError) as exc:
+            except (requests.RequestException, ValueError, KeyError, smtplib.SMTPException, OSError) as exc:
                 LOGGER.warning("推送失败 %s: %s", channel.name, exc)
 
     def _send_one(self, channel: NotifyChannel, title: str, content: str) -> None:
@@ -121,4 +143,24 @@ class Notifier:
                 timeout=self.timeout,
             )
             response.raise_for_status()
+        elif channel.kind == "email":
+            self._send_mail(channel.config, title, content)
+
+    def _send_mail(self, cfg: dict[str, str], title: str, content: str) -> None:
+        """纯文本邮件；QQ/163 等邮箱用 SMTP 授权码作密码。"""
+        message = MIMEText(content, "plain", "utf-8")
+        message["Subject"] = Header(title, "utf-8")
+        message["From"] = cfg["user"]
+        message["To"] = cfg["to"]
+        port = int(cfg["port"])
+        if cfg["ssl"]:
+            client = smtplib.SMTP_SSL(cfg["host"], port, timeout=self.timeout)
+        else:
+            client = smtplib.SMTP(cfg["host"], port, timeout=self.timeout)
+            client.starttls()
+        try:
+            client.login(cfg["user"], cfg["password"])
+            client.sendmail(cfg["user"], [cfg["to"]], message.as_string())
+        finally:
+            client.quit()
 

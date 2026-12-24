@@ -69,7 +69,7 @@ xattr -dr com.apple.quarantine imaotai-console
 
 **运行与通知**
 - 申购结果查询（每日 18:00 后）
-- Server酱 / PushPlus / Telegram / Bark / 通用 Webhook
+- Server酱 / PushPlus / Telegram / Bark / 通用 Webhook / 邮件(SMTP)
 - App 版本自动探测（iTunes Lookup API），失败回退缓存
 
 ---
@@ -329,6 +329,9 @@ python -m imaotai --mode special --special weekend  # 周末欢乐购
 | `IMAOTAI_AMAP_KEY` | 空 | 高德 Web 服务 Key（地址解析更准） |
 | `IMAOTAI_DATA_DIR` | 项目根 | 配置/缓存数据目录（容器部署指向挂载卷 `/app/data`） |
 | `WEBUI_TRUST_REMOTE` | 空 | 设为 `1` 放开控制台来源 IP 限制（容器/内网部署用），默认仅限本机 |
+| `SMTP_HOST` / `SMTP_PORT` | — / `465` | 邮件推送：SMTP 服务器与端口（`HOST`/`USER`/`PASSWORD` 齐全时启用） |
+| `SMTP_USER` / `SMTP_PASSWORD` | — | SMTP 登录账号与授权码（QQ/163 等邮箱用授权码，非登录密码） |
+| `SMTP_SSL` / `SMTP_TO` | `1` / 发件账号 | `0` 改用 STARTTLS(587)；收件人缺省发给自己 |
 
 也兼容青龙的 `KEN_IMAOTAI_ENV` 格式：
 
