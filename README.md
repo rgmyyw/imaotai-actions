@@ -69,7 +69,7 @@ xattr -dr com.apple.quarantine imaotai-console
 
 **运行与通知**
 - 申购结果查询（每日 18:00 后）
-- Server酱 / PushPlus / Telegram / Bark / 通用 Webhook / 邮件(SMTP)
+- Server酱 / PushPlus / Telegram / Bark / 通用 Webhook / 邮件(SMTP,HTML+纯文本双格式)
 - App 版本自动探测（iTunes Lookup API），失败回退缓存
 
 ---

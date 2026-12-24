@@ -8,12 +8,35 @@ import os
 import smtplib
 from dataclasses import dataclass
 from email.header import Header
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 
+import markdown
 import requests
 
 LOGGER = logging.getLogger("imaotai.notify")
+
+# 邮件 HTML 模板：浅色卡片 + 品牌头；QQ/Gmail 等主流客户端对 <style> 支持良好
+_MAIL_TEMPLATE = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  h2 {{ font-size: 18px; margin: 16px 0 4px; }}
+  h3 {{ font-size: 15px; margin: 20px 0 6px; padding-bottom: 6px; border-bottom: 1px solid #f0f0f0; }}
+  ul {{ margin: 6px 0; padding-left: 0; list-style: none; }}
+  li {{ margin: 5px 0; }}
+</style></head>
+<body style="margin:0;padding:20px 8px;background:#f2f3f7;">
+<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+<div style="background:linear-gradient(135deg,#7c1d12,#b42318);padding:14px 24px;">
+  <span style="font-size:19px;font-weight:600;color:#ffffff;">&#127855; i茅台自动预约</span>
+</div>
+<div style="padding:4px 24px 20px;color:#1f2937;font-size:14px;line-height:1.75;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
+{body}
+</div>
+<div style="padding:10px 24px;background:#f9fafb;color:#9ca3af;font-size:12px;">本邮件由 i茅台自动预约脚本发送</div>
+</div></body></html>
+"""
 
 
 @dataclass
@@ -149,11 +172,13 @@ class Notifier:
             self._send_mail(channel.config, title, content)
 
     def _send_mail(self, cfg: dict[str, str], title: str, content: str) -> None:
-        """纯文本邮件；QQ/163 等邮箱用 SMTP 授权码作密码。"""
-        message = MIMEText(content, "plain", "utf-8")
+        """HTML + 纯文本双格式邮件；QQ/163 等邮箱用 SMTP 授权码作密码。"""
+        message = MIMEMultipart("alternative")
         message["Subject"] = Header(title, "utf-8")
         message["From"] = formataddr((str(Header(cfg["from_name"], "utf-8")), cfg["user"]))
         message["To"] = cfg["to"]
+        message.attach(MIMEText(content, "plain", "utf-8"))
+        message.attach(MIMEText(self._render_html(content), "html", "utf-8"))
         port = int(cfg["port"])
         if cfg["ssl"]:
             client = smtplib.SMTP_SSL(cfg["host"], port, timeout=self.timeout)
@@ -165,4 +190,10 @@ class Notifier:
             client.sendmail(cfg["user"], [cfg["to"]], message.as_string())
         finally:
             client.quit()
+
+    @staticmethod
+    def _render_html(content: str) -> str:
+        """Markdown 报告转 HTML 并套邮件模板。"""
+        body = markdown.markdown(content, output_format="xhtml1")
+        return _MAIL_TEMPLATE.format(body=body)
 

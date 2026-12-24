@@ -69,3 +69,12 @@ def test_other_channels_unaffected(monkeypatch):
         SMTP_PASSWORD="authcode",
     )
     assert [c.kind for c in notifier.channels] == ["serverchan", "email"]
+
+
+def test_render_html_structure():
+    html = Notifier([])._render_html("## i茅台执行报告 12-24\n\n### 账号7869\n\n- ℹ️ 账号正常\n\n- ⚠️ 今日场次未开放")
+    assert "i茅台执行报告" in html
+    assert "<h3" in html
+    assert "<li" in html
+    assert "i茅台自动预约" in html  # 模板品牌头
+    assert html.lstrip().startswith("<!doctype html>")
