@@ -24,6 +24,18 @@ def test_email_channel_assembled(monkeypatch):
     assert cfg["port"] == "465"
     assert cfg["ssl"] is True
     assert cfg["to"] == "a@qq.com"  # 默认发给自己
+    assert cfg["from_name"] == "i茅台自动预约"  # 默认显示名
+
+
+def test_email_channel_from_name(monkeypatch):
+    notifier = _with_env(
+        monkeypatch,
+        SMTP_HOST="smtp.qq.com",
+        SMTP_USER="a@qq.com",
+        SMTP_PASSWORD="authcode",
+        SMTP_FROMNAME="自定义发件人",
+    )
+    assert notifier.channels[0].config["from_name"] == "自定义发件人"
 
 
 def test_email_channel_custom(monkeypatch):

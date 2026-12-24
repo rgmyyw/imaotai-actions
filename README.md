@@ -332,6 +332,7 @@ python -m imaotai --mode special --special weekend  # 周末欢乐购
 | `SMTP_HOST` / `SMTP_PORT` | — / `465` | 邮件推送：SMTP 服务器与端口（`HOST`/`USER`/`PASSWORD` 齐全时启用） |
 | `SMTP_USER` / `SMTP_PASSWORD` | — | SMTP 登录账号与授权码（QQ/163 等邮箱用授权码，非登录密码） |
 | `SMTP_SSL` / `SMTP_TO` | `1` / 发件账号 | `0` 改用 STARTTLS(587)；收件人缺省发给自己 |
+| `SMTP_FROMNAME` | `i茅台自动预约` | 发件人显示名 |
 
 也兼容青龙的 `KEN_IMAOTAI_ENV` 格式：
 

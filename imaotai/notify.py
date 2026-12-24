@@ -9,6 +9,7 @@ import smtplib
 from dataclasses import dataclass
 from email.header import Header
 from email.mime.text import MIMEText
+from email.utils import formataddr
 
 import requests
 
@@ -72,6 +73,7 @@ class Notifier:
                         "user": smtp_user,
                         "password": smtp_password,
                         "to": os.getenv("SMTP_TO", "").strip() or smtp_user,
+                        "from_name": os.getenv("SMTP_FROMNAME", "").strip() or "i茅台自动预约",
                     },
                 )
             )
@@ -150,7 +152,7 @@ class Notifier:
         """纯文本邮件；QQ/163 等邮箱用 SMTP 授权码作密码。"""
         message = MIMEText(content, "plain", "utf-8")
         message["Subject"] = Header(title, "utf-8")
-        message["From"] = cfg["user"]
+        message["From"] = formataddr((str(Header(cfg["from_name"], "utf-8")), cfg["user"]))
         message["To"] = cfg["to"]
         port = int(cfg["port"])
         if cfg["ssl"]:
